@@ -68,8 +68,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const modalInputMeaning = document.getElementById('modal-input-meaning');
   const modalInputMappedQ = document.getElementById('modal-input-mapped-q');
   const modalInputCondition = document.getElementById('modal-input-condition');
-  const modalInputCopy = document.getElementById('modal-input-copy');
-  const modalInputCompliance = document.getElementById('modal-input-compliance');
   const modalTypeClose = document.getElementById('modal-type-close');
   const modalTypeCancel = document.getElementById('modal-type-cancel');
 
@@ -96,7 +94,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const simMockupHeader = document.getElementById('sim-mockup-header');
   const simMockupName = document.getElementById('sim-mockup-name');
   const simMockupMeaning = document.getElementById('sim-mockup-meaning');
-  const simMockupCopy = document.getElementById('sim-mockup-copy');
   const simMockupIcon = document.getElementById('sim-mockup-icon');
   const simMockupTypeCodeBadge = document.getElementById('sim-mockup-typecode-badge');
   const simMockupCondition = document.getElementById('sim-mockup-condition');
@@ -363,13 +360,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="type-card-title">${t.name}</div>
             <div class="type-card-meaning"><strong>의미:</strong> ${t.meaning}</div>
             <div style="font-size: 12px; margin-bottom: 8px;"><strong>매핑 문항:</strong> ${qBadges}</div>
-            <div class="type-card-condition">${t.condition}</div>
-            <div style="font-size: 11px; color: var(--text-secondary); background: var(--bg-surface-secondary); padding: 8px; border-radius: var(--radius-sm); margin-bottom: 8px;">
-              <strong>심의 카피:</strong> ${t.metaAdCopy || '-'}
-            </div>
-            <div class="type-card-footer">
-              <span style="font-size: 10px; color: #10B981;">● ${t.complianceNotes || '심의 통과'}</span>
-            </div>
+            <div class="type-card-condition" style="margin-bottom: 0;">${t.condition}</div>
           </div>
         `;
       });
@@ -479,8 +470,6 @@ document.addEventListener('DOMContentLoaded', () => {
     modalInputMeaning.value = typeObj.meaning;
     modalInputMappedQ.value = (typeObj.mappedQuestions || []).join(', ');
     modalInputCondition.value = typeObj.condition || '';
-    modalInputCopy.value = typeObj.metaAdCopy || '';
-    modalInputCompliance.value = typeObj.complianceNotes || '';
 
     typeEditModal.classList.add('show');
   }
@@ -519,8 +508,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     typeObj.condition = modalInputCondition.value.trim();
-    typeObj.metaAdCopy = modalInputCopy.value.trim();
-    typeObj.complianceNotes = modalInputCompliance.value.trim();
 
     localStorage.setItem('kins_categories', JSON.stringify(categories));
     closeEditTypeModal();
@@ -777,7 +764,6 @@ document.addEventListener('DOMContentLoaded', () => {
     simMockupHeader.textContent = `"${evalResult.headerCopy}"`;
     simMockupName.textContent = evalResult.resultType.name;
     simMockupMeaning.textContent = `핵심 지표: ${evalResult.resultType.meaning}`;
-    simMockupCopy.textContent = evalResult.resultType.metaAdCopy || '피부와 생체 밸런스를 건강하게 관리해 드립니다.';
     simMockupIcon.style.background = evalResult.resultType.color;
     simMockupIcon.textContent = cat.icon === 'sparkles' ? '✨' : (cat.icon === 'moon' ? '🌙' : '🩺');
     simMockupCondition.textContent = `작동조건: ${evalResult.resultType.condition}`;

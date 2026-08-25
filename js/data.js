@@ -24,7 +24,6 @@ const DEFAULT_SCORING_RULES = {
   },
   tieBreakStrategy: "priority", // 'priority' (T1 > T2 > T3) or 'highest_single'
   headerTemplate: "[이름]님, 당신의 신호는 [type] 쪽에 가까워요",
-  metaAdReviewPassed: true
 };
 
 const DEFAULT_CATEGORIES = [
@@ -50,8 +49,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "신호 없음",
         condition: "총점 ≤ -3 (모든 문항 N에 가까움)",
         color: "#10B981",
-        metaAdCopy: "피부 밸런스가 안정적으로 유지되고 있어요.",
-        complianceNotes: "심의 통과 완료 (비의료적 웰니스 표현)"
       },
       {
         typeCode: "T1",
@@ -61,8 +58,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "표면 색 변화",
         condition: "총점 -2 ~ +6 + Q1 매칭 점수 최대 (최대 +3)",
         color: "#6366F1",
-        metaAdCopy: "피부 톤과 맑기 신호에 집중 케어가 필요해요.",
-        complianceNotes: "심의 통과 완료 (8자 이내)"
       },
       {
         typeCode: "T2",
@@ -72,8 +67,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "탄력·체형",
         condition: "총점 -2 ~ +6 + Q2, Q4 매칭 점수 최대 (최대 +6)",
         color: "#F59E0B",
-        metaAdCopy: "콜라겐 밀도와 탄력 회복 신호가 감지되었어요.",
-        complianceNotes: "심의 통과 완료 (8자 이내)"
       },
       {
         typeCode: "T3",
@@ -83,8 +76,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "호르몬·염증",
         condition: "총점 -2 ~ +6 + Q3, Q5 매칭 점수 최대 (최대 +6)",
         color: "#06B6D4",
-        metaAdCopy: "온도 반응과 붉은기 진정 관리가 핵심이에요.",
-        complianceNotes: "심의 통과 완료 (8자 이내)"
       },
       {
         typeCode: "C",
@@ -94,8 +85,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "다중 신호",
         condition: "총점 ≥ +7 (3문항 이상 Y 수준의 신호)",
         color: "#F43F5E",
-        metaAdCopy: "여러 피부 신호가 동시에 나타나는 복합 단계예요.",
-        complianceNotes: "심의 통과 완료"
       }
     ]
   },
@@ -121,8 +110,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "신호 없음",
         condition: "총점 ≤ -3 (모든 문항 N에 가까움)",
         color: "#10B981",
-        metaAdCopy: "건강하고 규칙적인 수면 리듬을 유지하고 있어요.",
-        complianceNotes: "심의 통과 완료"
       },
       {
         typeCode: "T1",
@@ -132,8 +119,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "새벽 각성",
         condition: "총점 -2 ~ +6 + Q2 매칭 점수 최대 (최대 +3)",
         color: "#6366F1",
-        metaAdCopy: "새벽 간 대사 및 멜라토닌 리듬 리셋이 필요해요.",
-        complianceNotes: "심의 통과 완료"
       },
       {
         typeCode: "T2",
@@ -143,8 +128,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "얕은 잠",
         condition: "총점 -2 ~ +6 + Q3 매칭 점수 최대 (최대 +3)",
         color: "#F59E0B",
-        metaAdCopy: "깊은 비렘수면 단계 진입을 돕는 이완 케어가 필요해요.",
-        complianceNotes: "심의 통과 완료"
       },
       {
         typeCode: "T3",
@@ -154,8 +137,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "열감·체온",
         condition: "총점 -2 ~ +6 + Q1, Q5 매칭 점수 최대 (최대 +6)",
         color: "#06B6D4",
-        metaAdCopy: "수면 중 체온 상승을 낮추는 쿨링 솔루션이 권장돼요.",
-        complianceNotes: "심의 통과 완료"
       },
       {
         typeCode: "C",
@@ -165,8 +146,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "다중 신호",
         condition: "총점 ≥ +7 (3문항 이상 Y 수준의 신호)",
         color: "#F43F5E",
-        metaAdCopy: "수면 패턴 전반에 대한 복합 리셋이 필요한 상태예요.",
-        complianceNotes: "심의 통과 완료"
       }
     ]
   },
@@ -192,8 +171,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "신호 없음",
         condition: "총점 ≤ -3 (모든 문항 N에 가까움)",
         color: "#10B981",
-        metaAdCopy: "적절한 근육량과 신체 탄력을 잘 유지하고 있어요.",
-        complianceNotes: "심의 통과 완료"
       },
       {
         typeCode: "T1",
@@ -203,8 +180,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "팔 근력",
         condition: "총점 -2 ~ +6 + Q3 매칭 점수 최대 (최대 +3)",
         color: "#6366F1",
-        metaAdCopy: "말초 근력 보강과 단백질 흡수율 관리가 필요해요.",
-        complianceNotes: "심의 통과 완료"
       },
       {
         typeCode: "T2",
@@ -214,8 +189,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "운동 효율",
         condition: "총점 -2 ~ +6 + Q1, Q2 매칭 점수 최대 (최대 +6)",
         color: "#F59E0B",
-        metaAdCopy: "근합성 아미노산 대사와 회복 지원이 필요해요.",
-        complianceNotes: "심의 통과 완료"
       },
       {
         typeCode: "T3",
@@ -225,8 +198,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "골반·복부",
         condition: "총점 -2 ~ +6 + Q4, Q5 매칭 점수 최대 (최대 +6)",
         color: "#06B6D4",
-        metaAdCopy: "코어 근육군과 신체 밸런스 재정렬이 권장돼요.",
-        complianceNotes: "심의 통과 완료"
       },
       {
         typeCode: "C",
@@ -236,8 +207,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "다중 신호",
         condition: "총점 ≥ +7 (3문항 이상 Y 수준의 신호)",
         color: "#F43F5E",
-        metaAdCopy: "전신 근육량과 골격근 보호를 위한 집중 영양 플랜이 요구돼요.",
-        complianceNotes: "심의 통과 완료"
       }
     ]
   },
@@ -263,8 +232,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "신호 없음",
         condition: "총점 ≤ -3 (모든 문항 N에 가까움)",
         color: "#10B981",
-        metaAdCopy: "체내 수분 배출과 순환 대사가 원활합니다.",
-        complianceNotes: "심의 통과 완료"
       },
       {
         typeCode: "T1",
@@ -274,8 +241,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "얼굴·전신",
         condition: "총점 -2 ~ +6 + Q1, Q4 매칭 점수 최대 (최대 +6)",
         color: "#6366F1",
-        metaAdCopy: "상체 림프 순환 및 야간 수분 정체 완화가 필요해요.",
-        complianceNotes: "심의 통과 완료"
       },
       {
         typeCode: "T2",
@@ -285,8 +250,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "다리 부종",
         condition: "총점 -2 ~ +6 + Q2 매칭 점수 최대 (최대 +3)",
         color: "#F59E0B",
-        metaAdCopy: "하지 정맥 순환 및 정체된 혈류 개선이 중요해요.",
-        complianceNotes: "심의 통과 완료"
       },
       {
         typeCode: "T3",
@@ -296,8 +259,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "전해질·산소·전신부종",
         condition: "총점 -2 ~ +6 + Q3, Q5 매칭 점수 최대 (최대 +6)",
         color: "#06B6D4",
-        metaAdCopy: "나트륨-칼륨 밸런스 및 세포외액 순환이 핵심이에요.",
-        complianceNotes: "심의 통과 완료"
       },
       {
         typeCode: "C",
@@ -307,8 +268,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "다중 신호",
         condition: "총점 ≥ +7 (3문항 이상 Y 수준의 신호)",
         color: "#F43F5E",
-        metaAdCopy: "림프계 전반의 배출력 정상화를 위한 복합 솔루션이 권장돼요.",
-        complianceNotes: "심의 통과 완료"
       }
     ]
   },
@@ -334,8 +293,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "신호 없음",
         condition: "총점 ≤ -3 (모든 문항 N에 가까움)",
         color: "#10B981",
-        metaAdCopy: "생체 활력과 에너지 생성 대사가 활발합니다.",
-        complianceNotes: "심의 통과 완료"
       },
       {
         typeCode: "T1",
@@ -345,8 +302,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "카페인",
         condition: "총점 -2 ~ +6 + Q1 매칭 점수 최대 (최대 +3)",
         color: "#6366F1",
-        metaAdCopy: "천연 아답토겐을 통한 카페인 디톡스가 필요해요.",
-        complianceNotes: "심의 통과 완료"
       },
       {
         typeCode: "T2",
@@ -356,8 +311,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "코티솔",
         condition: "총점 -2 ~ +6 + Q2, Q4 매칭 점수 최대 (최대 +6)",
         color: "#F59E0B",
-        metaAdCopy: "코티솔 호르몬 리듬 안정화와 비타민B군 보충이 필요해요.",
-        complianceNotes: "심의 통과 완료"
       },
       {
         typeCode: "T3",
@@ -367,8 +320,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "면역·갑상선",
         condition: "총점 -2 ~ +6 + Q3, Q5 매칭 점수 최대 (최대 +6)",
         color: "#06B6D4",
-        metaAdCopy: "미토콘드리아 ATP 생성과 항산화 방어력 강화가 중요해요.",
-        complianceNotes: "심의 통과 완료"
       },
       {
         typeCode: "C",
@@ -378,8 +329,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "다중 신호",
         condition: "총점 ≥ +7 (3문항 이상 Y 수준의 신호)",
         color: "#F43F5E",
-        metaAdCopy: "에너지 생성 경로 전반이 고갈된 복합 피로 상태예요.",
-        complianceNotes: "심의 통과 완료"
       }
     ]
   },
@@ -405,8 +354,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "신호 없음",
         condition: "총점 ≤ -3 (모든 문항 N에 가까움)",
         color: "#10B981",
-        metaAdCopy: "풍성하고 건강한 모주기를 잘 유지하고 있어요.",
-        complianceNotes: "심의 통과 완료"
       },
       {
         typeCode: "T1",
@@ -416,8 +363,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "모발 가늘어짐",
         condition: "총점 -2 ~ +6 + Q2 매칭 점수 최대 (최대 +3)",
         color: "#6366F1",
-        metaAdCopy: "모근 케라틴 단백질 공급과 탄력 보강이 필요해요.",
-        complianceNotes: "심의 통과 완료"
       },
       {
         typeCode: "T2",
@@ -427,8 +372,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "부분 탈모",
         condition: "총점 -2 ~ +6 + Q4, Q5 매칭 점수 최대 (최대 +6)",
         color: "#F59E0B",
-        metaAdCopy: "두피 국소 모낭 영양 집중 전달이 필요해요.",
-        complianceNotes: "심의 통과 완료"
       },
       {
         typeCode: "T3",
@@ -438,8 +381,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "순환·수면 부족",
         condition: "총점 -2 ~ +6 + Q1, Q3 매칭 점수 최대 (최대 +6)",
         color: "#06B6D4",
-        metaAdCopy: "두피 열감 완화 및 스트레스 완화 케어가 요구돼요.",
-        complianceNotes: "심의 통과 완료"
       },
       {
         typeCode: "C",
@@ -449,8 +390,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "다중 신호",
         condition: "총점 ≥ +7 (3문항 이상 Y 수준의 신호)",
         color: "#F43F5E",
-        metaAdCopy: "모낭 밀도와 두피 환경의 토탈 케어가 필요한 상태예요.",
-        complianceNotes: "심의 통과 완료"
       }
     ]
   },
@@ -476,8 +415,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "신호 없음",
         condition: "총점 ≤ -3 (모든 문항 N에 가까움)",
         color: "#10B981",
-        metaAdCopy: "혈당 스파이크 없이 고른 인슐린 반응을 유지 중이에요.",
-        complianceNotes: "심의 통과 완료"
       },
       {
         typeCode: "T1",
@@ -487,8 +424,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "식곤증",
         condition: "총점 -2 ~ +6 + Q1 매칭 점수 최대 (최대 +3)",
         color: "#6366F1",
-        metaAdCopy: "식후 혈당 상승 완만화 및 소화 흡수 속도 조절이 필요해요.",
-        complianceNotes: "심의 통과 완료"
       },
       {
         typeCode: "T2",
@@ -498,8 +433,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "식사 순서",
         condition: "총점 -2 ~ +6 + Q3 매칭 점수 최대 (최대 +3)",
         color: "#F59E0B",
-        metaAdCopy: "식이섬유 우선 섭취 및 식이 패턴 리셋이 권장돼요.",
-        complianceNotes: "심의 통과 완료"
       },
       {
         typeCode: "T3",
@@ -509,8 +442,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "인슐린 저항",
         condition: "총점 -2 ~ +6 + Q2, Q4, Q5 매칭 점수 최대 (최대 +9)",
         color: "#06B6D4",
-        metaAdCopy: "인슐린 민감도 개선과 세포 에너지 대사 케어가 필요해요.",
-        complianceNotes: "심의 통과 완료"
       },
       {
         typeCode: "C",
@@ -520,8 +451,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "다중 신호",
         condition: "총점 ≥ +7 (3문항 이상 Y 수준의 신호)",
         color: "#F43F5E",
-        metaAdCopy: "혈당 변동 폭이 매우 큰 다중 스파이크 상태예요.",
-        complianceNotes: "심의 통과 완료"
       }
     ]
   },
@@ -547,8 +476,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "신호 없음",
         condition: "총점 ≤ -3 (모든 문항 N에 가까움)",
         color: "#10B981",
-        metaAdCopy: "마음의 균형과 스트레스 회복탄력성이 우수합니다.",
-        complianceNotes: "심의 통과 완료"
       },
       {
         typeCode: "T1",
@@ -558,8 +485,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "화·눈물",
         condition: "총점 -2 ~ +6 + Q1 매칭 점수 최대 (최대 +3)",
         color: "#6366F1",
-        metaAdCopy: "세로토닌-GABA 신경 전달 균형 유지가 도움돼요.",
-        complianceNotes: "심의 통과 완료"
       },
       {
         typeCode: "T2",
@@ -569,8 +494,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "답답·단절",
         condition: "총점 -2 ~ +6 + Q2, Q3 매칭 점수 최대 (최대 +6)",
         color: "#F59E0B",
-        metaAdCopy: "마음의 휴식과 신경 긴장 이완 루틴이 필요해요.",
-        complianceNotes: "심의 통과 완료"
       },
       {
         typeCode: "T3",
@@ -580,8 +503,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "도파민 고갈",
         condition: "총점 -2 ~ +6 + Q4, Q5 매칭 점수 최대 (최대 +6)",
         color: "#06B6D4",
-        metaAdCopy: "도파민 회로 활성화와 긍정적 일상 자극이 요구돼요.",
-        complianceNotes: "심의 통과 완료"
       },
       {
         typeCode: "C",
@@ -591,8 +512,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "다중 신호",
         condition: "총점 ≥ +7 (3문항 이상 Y 수준의 신호)",
         color: "#F43F5E",
-        metaAdCopy: "정서적·신체적 에너지가 동시에 고갈된 복합 단계예요.",
-        complianceNotes: "심의 통과 완료"
       }
     ]
   },
@@ -618,8 +537,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "신호 없음",
         condition: "총점 ≤ -3 (모든 문항 N에 가까움)",
         color: "#10B981",
-        metaAdCopy: "장내 미생물 생태계와 소화 리듬이 원활합니다.",
-        complianceNotes: "심의 통과 완료"
       },
       {
         typeCode: "T1",
@@ -629,8 +546,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "장-뇌 축",
         condition: "총점 -2 ~ +6 + Q4 매칭 점수 최대 (최대 +3)",
         color: "#6366F1",
-        metaAdCopy: "자율신경계 안정화와 장 점막 보호 케어가 필요해요.",
-        complianceNotes: "심의 통과 완료"
       },
       {
         typeCode: "T2",
@@ -640,8 +555,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "변비·갑상선",
         condition: "총점 -2 ~ +6 + Q1, Q2 매칭 점수 최대 (최대 +6)",
         color: "#F59E0B",
-        metaAdCopy: "장 연동 운동 활성화 및 수용성 식이섬유 공급이 필요해요.",
-        complianceNotes: "심의 통과 완료"
       },
       {
         typeCode: "T3",
@@ -651,8 +564,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "균 다양성",
         condition: "총점 -2 ~ +6 + Q3, Q5 매칭 점수 최대 (최대 +6)",
         color: "#06B6D4",
-        metaAdCopy: "프로바이오틱스 균총 다양성 확보와 장벽 강화가 핵심이에요.",
-        complianceNotes: "심의 통과 완료"
       },
       {
         typeCode: "C",
@@ -662,8 +573,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "다중 신호",
         condition: "총점 ≥ +7 (3문항 이상 Y 수준의 신호)",
         color: "#F43F5E",
-        metaAdCopy: "장내 환경 전반에 걸친 복합 정화 솔루션이 권장돼요.",
-        complianceNotes: "심의 통과 완료"
       }
     ]
   },
@@ -689,8 +598,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "신호 없음",
         condition: "총점 ≤ -3 (모든 문항 N에 가까움)",
         color: "#10B981",
-        metaAdCopy: "내장지방 비율과 복부 둘레가 건강하게 관리되고 있어요.",
-        complianceNotes: "심의 통과 완료"
       },
       {
         typeCode: "T1",
@@ -700,8 +607,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "복부 집중",
         condition: "총점 -2 ~ +6 + Q3, Q5 매칭 점수 최대 (최대 +6)",
         color: "#6366F1",
-        metaAdCopy: "국소 지방 연소 대사 촉진이 필요해요.",
-        complianceNotes: "심의 통과 완료"
       },
       {
         typeCode: "T2",
@@ -711,8 +616,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "식사 순서",
         condition: "총점 -2 ~ +6 + Q5 매칭 점수 최대 (최대 +3)",
         color: "#F59E0B",
-        metaAdCopy: "혈당 안정형 식사 순서 교정이 요구돼요.",
-        complianceNotes: "심의 통과 완료"
       },
       {
         typeCode: "T3",
@@ -722,8 +625,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "인슐린 변동",
         condition: "총점 -2 ~ +6 + Q1, Q2 매칭 점수 최대 (최대 +6)",
         color: "#06B6D4",
-        metaAdCopy: "인슐린 저항성 완화 및 복부 지방 분해 지원이 중요해요.",
-        complianceNotes: "심의 통과 완료"
       },
       {
         typeCode: "C",
@@ -733,8 +634,6 @@ const DEFAULT_CATEGORIES = [
         meaning: "다중 신호",
         condition: "총점 ≥ +7 (3문항 이상 Y 수준의 신호)",
         color: "#F43F5E",
-        metaAdCopy: "대사 리듬과 복부 내장지방의 동시 리셋이 필요한 단계예요.",
-        complianceNotes: "심의 통과 완료"
       }
     ]
   }

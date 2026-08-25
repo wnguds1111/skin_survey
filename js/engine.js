@@ -150,8 +150,7 @@ const KinsEngine = {
       resultType: resultType,
       matchingDetails: matchingDetails,
       tieBreakApplied: tieBreakApplied,
-      headerCopy: headerCopy,
-      metaAdReviewPassed: rules.metaAdReviewPassed !== false
+      headerCopy: headerCopy
     };
   },
 
