@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kins Diagnostic CMS & Calculation Engine</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <div class="brand-badge">K</div>
+        <div class="brand-info">
+          <h1>KINS CMS</h1>
+          <span>진단 로직 & 유형 관리자</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">메인 관리</div>
+        <a class="nav-item active" data-tab="overview">
+          <span class="nav-icon">📊</span>
+          <span>대시보드 개요</span>
+        </a>
+        <a class="nav-item" data-tab="rules">
+          <span class="nav-icon">⚙️</span>
+          <span>계산식 엔진 관리</span>
+        </a>
+        <a class="nav-item" data-tab="cms">
+          <span class="nav-icon">📑</span>
+          <span>카테고리 & 유형 CMS</span>
+        </a>
+
+        <div class="nav-section-title">시뮬레이션 & 검증</div>
+        <a class="nav-item" data-tab="simulator">
+          <span class="nav-icon">🧪</span>
+          <span>실시간 진단 시뮬레이터</span>
+        </a>
+        <a class="nav-item" data-tab="tests">
+          <span class="nav-icon">🛡️</span>
+          <span>무결성 검증 & 테스트</span>
+        </a>
+
+        <div class="nav-section-title">데이터 연동</div>
+        <a class="nav-item" data-tab="export">
+          <span class="nav-icon">💾</span>
+          <span>JSON API 내보내기</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="engine-status-box">
+          <div class="status-dot"></div>
+          <div>
+            <div class="status-text">2026.07 v2.1 활성</div>
+            <div class="status-sub">5지선다 확장 호환 모드</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="app-main">
+      
+      <!-- Top Navigation Header -->
+      <header class="app-header">
+        <div class="header-left">
+          <div class="header-title-wrap">
+            <h2 id="page-title">대시보드 개요</h2>
+            <p id="page-subtitle">10개 건강·피부 카테고리와 50개 세부 진단 유형 현황</p>
+          </div>
+        </div>
+        <div class="header-right">
+          <button class="btn btn-outline btn-sm" id="btn-theme-toggle" title="다크/라이트 모드 전환">
+            <span id="theme-icon">🌙</span> <span id="theme-text">다크 모드</span>
+          </button>
+          <button class="btn btn-secondary btn-sm" id="btn-reset-defaults" title="원본 엑셀 데이터로 초기화">
+            <span>🔄 원본 초기화</span>
+          </button>
+          <button class="btn btn-primary btn-sm" id="btn-quick-sim">
+            <span>⚡ 시뮬레이터 실행</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- TAB 1: 대시보드 개요 (Overview) -->
+      <section class="tab-content active" id="tab-overview">
+        <!-- KPI Metrics Grid -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-title">총 진단 카테고리</div>
+              <div class="kpi-value" id="kpi-categories">10개</div>
+              <div class="kpi-sub">피부, 수면, 근육, 탈모, 혈당 등</div>
+            </div>
+            <div class="kpi-icon-wrap" style="background: #EEF2FF; color: #4F46E5;">📑</div>
+          </div>
+
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-title">등록된 세부 유형</div>
+              <div class="kpi-value" id="kpi-types">50개</div>
+              <div class="kpi-sub">카테고리당 5개 유형 (S, T1~T3, C)</div>
+            </div>
+            <div class="kpi-icon-wrap" style="background: #ECFDF5; color: #10B981;">🎯</div>
+          </div>
+
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-title">총 설문 문항</div>
+              <div class="kpi-value">50문항</div>
+              <div class="kpi-sub">카테고리별 5문항 (Q1~Q5)</div>
+            </div>
+            <div class="kpi-icon-wrap" style="background: #FFFBEB; color: #F59E0B;">❓</div>
+          </div>
+
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-title">메타 광고 심의 규격</div>
+              <div class="kpi-value" style="color: #10B981;">100%</div>
+              <div class="kpi-sub">8자 이내 압축 명칭 및 클린 카피</div>
+            </div>
+            <div class="kpi-icon-wrap" style="background: #FFF1F2; color: #F43F5E;">✅</div>
+          </div>
+        </div>
+
+        <!-- 3대 유형 분포 & 계산 공식 안내 -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h3>진단 분기 모델 체계 (Case A / Case B / Case C)</h3>
+              <p>문항별 (+/-) 점수 합산에 따른 3단계 분기 메커니즘</p>
+            </div>
+            <span class="badge badge-info">2026.07 개편 공식</span>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+            <div style="background: var(--color-stable-bg); border: 1px solid var(--color-stable-border); border-radius: var(--radius-md); padding: 18px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                <span class="badge badge-stable">Case A · 안정형 (S)</span>
+                <strong style="color: var(--color-stable-text);">총점 ≤ -3점</strong>
+              </div>
+              <p style="font-size: 13px; color: var(--color-stable-text); margin-bottom: 8px;">신호 없음 (모든 문항 N에 근접)</p>
+              <div style="font-size: 11px; color: var(--text-secondary); background: var(--bg-surface); padding: 8px; border-radius: var(--radius-sm);">
+                노출 톤: <code>oo안정형</code>, <code>oo건강형</code>, <code>oo양호형</code>
+              </div>
+            </div>
+
+            <div style="background: var(--color-matching-bg); border: 1px solid var(--color-matching-border); border-radius: var(--radius-md); padding: 18px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                <span class="badge badge-matching">Case B · 매칭형 (T1~T3)</span>
+                <strong style="color: var(--color-matching-text);">-2점 ~ +6점</strong>
+              </div>
+              <p style="font-size: 13px; color: var(--color-matching-text); margin-bottom: 8px;">특정 증상군 집중 발현</p>
+              <div style="font-size: 11px; color: var(--text-secondary); background: var(--bg-surface); padding: 8px; border-radius: var(--radius-sm);">
+                판별식: <code>매칭 점수 = 유형 실점 ÷ 최대점</code> (최고 매칭 유형 선정)
+              </div>
+            </div>
+
+            <div style="background: var(--color-complex-bg); border: 1px solid var(--color-complex-border); border-radius: var(--radius-md); padding: 18px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                <span class="badge badge-complex">Case C · 종합형 (C)</span>
+                <strong style="color: var(--color-complex-text);">총점 ≥ +7점</strong>
+              </div>
+              <p style="font-size: 13px; color: var(--color-complex-text); margin-bottom: 8px;">다중 신호 (3문항 이상 Y 수준)</p>
+              <div style="font-size: 11px; color: var(--text-secondary); background: var(--bg-surface); padding: 8px; border-radius: var(--radius-sm);">
+                노출 톤: <code>복합oo형</code>, <code>종합oo형</code>, <code>oo롤러코스터형</code>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category Matrix Table -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h3>10개 카테고리 진단 유형 매트릭스</h3>
+              <p>카테고리별 안정형, 세부 매칭형(T1~T3), 종합형 매핑 전체 목록</p>
+            </div>
+            <button class="btn btn-outline btn-sm" id="btn-go-cms">CMS에서 전체 관리 →</button>
+          </div>
+
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 70px;">No.</th>
+                  <th>카테고리명</th>
+                  <th>안정형 (S)</th>
+                  <th>매칭형 1 (T1)</th>
+                  <th>매칭형 2 (T2)</th>
+                  <th>매칭형 3 (T3)</th>
+                  <th>종합형 (C)</th>
+                  <th style="width: 90px; text-align: center;">시뮬레이션</th>
+                </tr>
+              </thead>
+              <tbody id="overview-matrix-tbody">
+                <!-- Dynamically Rendered -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: 계산식 엔진 관리 (Scoring Engine Rules) -->
+      <section class="tab-content" id="tab-rules">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h3>⚙️ 점수 가중치 및 임계값 설정 (Scoring Parameters)</h3>
+              <p>설문 선택지별 부여 점수 및 Case 분기 임계값을 조정할 수 있습니다.</p>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btn-save-rules">💾 규칙 저장</button>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px;">
+            <!-- 2지선다 가중치 -->
+            <div style="background: var(--bg-surface-secondary); padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+              <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 12px;">1. 2지선다 점수 가중치 (현재 모드)</h4>
+              <div class="form-group">
+                <label>Y (긍정 / 증상 있음) 점수</label>
+                <input type="number" class="form-control" id="rule-two-y" value="3">
+              </div>
+              <div class="form-group">
+                <label>N (부정 / 증상 없음) 점수</label>
+                <input type="number" class="form-control" id="rule-two-n" value="-1">
+              </div>
+              <p style="font-size: 11px; color: var(--text-tertiary);">* 5문항 기준 최소 -5점 ~ 최대 +15점</p>
+            </div>
+
+            <!-- 5지선다 확장 가중치 -->
+            <div style="background: var(--bg-surface-secondary); padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+              <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 12px;">2. 5지선다 리커트 척도 (확장 모드)</h4>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="form-group">
+                  <label>매일 (Daily)</label>
+                  <input type="number" class="form-control" id="rule-five-daily" value="3">
+                </div>
+                <div class="form-group">
+                  <label>자주 (Often)</label>
+                  <input type="number" class="form-control" id="rule-five-often" value="2">
+                </div>
+                <div class="form-group">
+                  <label>보통 (Normal)</label>
+                  <input type="number" class="form-control" id="rule-five-normal" value="1">
+                </div>
+                <div class="form-group">
+                  <label>가끔 (Rarely)</label>
+                  <input type="number" class="form-control" id="rule-five-rarely" value="0">
+                </div>
+              </div>
+              <div class="form-group">
+                <label>전혀 (Never)</label>
+                <input type="number" class="form-control" id="rule-five-never" value="-1">
+              </div>
+            </div>
+
+            <!-- Case 분기 임계값 -->
+            <div style="background: var(--bg-surface-secondary); padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+              <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 12px;">3. Case 분기 임계값 (Thresholds)</h4>
+              <div class="form-group">
+                <label>Case A (안정형) 상한선 (총점 이하)</label>
+                <input type="number" class="form-control" id="rule-thresh-a" value="-3">
+                <span style="font-size: 11px; color: var(--text-tertiary);">총점이 이 값 이하일 때 Case A로 분기</span>
+              </div>
+              <div class="form-group">
+                <label>Case C (종합형) 하한선 (총점 이상)</label>
+                <input type="number" class="form-control" id="rule-thresh-c" value="7">
+                <span style="font-size: 11px; color: var(--text-tertiary);">총점이 이 값 이상일 때 Case C로 분기</span>
+              </div>
+              <div class="form-group">
+                <label>Case B (매칭형) 범위</label>
+                <input type="text" class="form-control" id="rule-thresh-b-label" value="-2점 ~ +6점" disabled>
+              </div>
+            </div>
+
+            <!-- 동점 처리 및 헤더 템플릿 -->
+            <div style="background: var(--bg-surface-secondary); padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+              <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 12px;">4. 동점(Tie-break) 및 카피 템플릿</h4>
+              <div class="form-group">
+                <label>Case B 매칭률 동점 시 처리 규칙</label>
+                <select class="form-control" id="rule-tiebreak">
+                  <option value="priority">우선순위 순차 적용 (T1 > T2 > T3)</option>
+                  <option value="highest_single">단일 최고 득점 문항 우선 (Highest Single)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>결과 페이지 헤더 문장 구조 템플릿</label>
+                <input type="text" class="form-control" id="rule-header-template" value="[이름]님, 당신의 신호는 [type] 쪽에 가까워요">
+                <span style="font-size: 11px; color: var(--text-tertiary);">치환자: <code>[이름]</code>, <code>[type]</code></span>
+              </div>
+          </div>
+        </div>
+
+        <!-- Live Calculation Pipeline & Formula Architecture Guide -->
+        <div class="card" style="margin-top: 24px;">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h3>📐 KINS 진단 계산식 알고리즘 전체 파이프라인 (2026.07 Model)</h3>
+              <p>사용자 설문 응답부터 최종 진단 유형 및 결과 카피 렌더링까지의 4단계 실시간 계산 구조</p>
+            </div>
+            <span class="badge badge-info">실시간 엔진 연동</span>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 20px;">
+            
+            <!-- Step 1: 점수 합산 -->
+            <div style="background: var(--bg-surface-secondary); padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+                <span class="badge" style="background: var(--brand-primary); color: #FFF; font-size: 12px; padding: 4px 8px;">1단계</span>
+                <h4 style="font-size: 15px; font-weight: 700;">문항별 가중치 합산 (Total Score Aggregation)</h4>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px;">
+                <div>
+                  <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 6px;">📐 카테고리 총점 계산식</div>
+                  <div style="background: var(--bg-surface); padding: 12px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); font-family: monospace; font-size: 14px; font-weight: 700; color: var(--brand-primary);">
+                    카테고리 총점 (Total Score) = Σ (문항별 점수 Q1 ~ Q5)
+                  </div>
+                </div>
+                <div>
+                  <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 6px;">📊 응답 모드별 점수 범위</div>
+                  <div style="background: var(--bg-surface); padding: 12px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); font-size: 12px; line-height: 1.6;">
+                    • <strong>2지선다 (현재)</strong>: Y = <span style="color:var(--brand-primary); font-weight:700;">+3점</span>, N = <span style="color:var(--color-complex); font-weight:700;">-1점</span> <span style="color:var(--text-tertiary);">(범위: -5점 ~ +15점)</span><br>
+                    • <strong>5지선다 (확장)</strong>: 매일(+3), 자주(+2), 보통(+1), 가끔(0), 전혀(-1) <span style="color:var(--text-tertiary);">(동일 -5 ~ +15점)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 2: 3대 Case 분기 판별 -->
+            <div style="background: var(--bg-surface-secondary); padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+                <span class="badge" style="background: var(--brand-primary); color: #FFF; font-size: 12px; padding: 4px 8px;">2단계</span>
+                <h4 style="font-size: 15px; font-weight: 700;">총점 기준 3대 Case 분기 판정 (Branching Decision Logic)</h4>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px;">
+                
+                <div style="background: var(--color-stable-bg); border: 1.5px solid var(--color-stable-border); border-radius: var(--radius-md); padding: 16px;">
+                  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                    <span class="badge badge-stable">Case A · 안정형 (S)</span>
+                    <strong style="color: var(--color-stable-text);" id="flow-case-a-thresh">총점 ≤ -3점</strong>
+                  </div>
+                  <div style="font-size: 12px; color: var(--color-stable-text); line-height: 1.5;">
+                    • <strong>판별 조건</strong>: 모든 문항이 N 또는 부정 응답<br>
+                    • <strong>처리 결과</strong>: 카테고리 <code>안정형 (S)</code> 유형 즉시 확정<br>
+                    • <strong>예</strong>: 피부 안정형, 수면 양호형, 근육 건강형
+                  </div>
+                </div>
+
+                <div style="background: var(--color-matching-bg); border: 1.5px solid var(--color-matching-border); border-radius: var(--radius-md); padding: 16px;">
+                  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                    <span class="badge badge-matching">Case B · 매칭형 (T1/T2/T3)</span>
+                    <strong style="color: var(--color-matching-text);" id="flow-case-b-thresh">-2점 ~ +6점</strong>
+                  </div>
+                  <div style="font-size: 12px; color: var(--color-matching-text); line-height: 1.5;">
+                    • <strong>판별 조건</strong>: 특정 증상 문항에 집중적으로 긍정 응답<br>
+                    • <strong>처리 결과</strong>: <strong>3단계 세부 매칭률 계산 엔진</strong>으로 전달<br>
+                    • <strong>예</strong>: 칙칙안색형, 탄력저하형, 홍조색소형
+                  </div>
+                </div>
+
+                <div style="background: var(--color-complex-bg); border: 1.5px solid var(--color-complex-border); border-radius: var(--radius-md); padding: 16px;">
+                  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                    <span class="badge badge-complex">Case C · 종합형 (C)</span>
+                    <strong style="color: var(--color-complex-text);" id="flow-case-c-thresh">총점 ≥ +7점</strong>
+                  </div>
+                  <div style="font-size: 12px; color: var(--color-complex-text); line-height: 1.5;">
+                    • <strong>판별 조건</strong>: 3개 문항 이상 긍정(Y)의 다중 복합 신호<br>
+                    • <strong>처리 결과</strong>: 카테고리 <code>종합형 (C)</code> 유형 즉시 확정<br>
+                    • <strong>예</strong>: 복합트러블형, 종합불면형, 근감소진행형
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Step 3: Case B 매칭률 계산 공식 -->
+            <div style="background: var(--bg-surface-secondary); padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+                <span class="badge" style="background: var(--brand-primary); color: #FFF; font-size: 12px; padding: 4px 8px;">3단계</span>
+                <h4 style="font-size: 15px; font-weight: 700;">Case B 세부 유형 매칭률 산출 및 1위 선정 (Targeted Matching Formula)</h4>
+              </div>
+              
+              <div style="background: var(--bg-surface); padding: 16px 20px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); margin-bottom: 14px;">
+                <div style="font-size: 12px; font-weight: 700; color: var(--text-secondary); margin-bottom: 6px;">📐 매칭 점수 (Match Ratio) 판별 공식</div>
+                <div style="font-family: monospace; font-size: 15px; font-weight: 800; color: #4F46E5; margin-bottom: 8px;">
+                  매칭 점수 (Match Score) = 유형 매핑 문항의 실점 합 ÷ 해당 유형의 이론상 최대 득점
+                </div>
+                <div style="font-size: 12px; color: var(--text-secondary); line-height: 1.5;">
+                  * <strong>1문항 매핑 유형 (예: T1)</strong>: 최대점 = 1 × (+3점) = <strong>+3점</strong> → Q1=Y일 때 실점/최대점 = 3/3 = <strong>100% 매칭</strong><br>
+                  * <strong>2문항 매핑 유형 (예: T2, T3)</strong>: 최대점 = 2 × (+3점) = <strong>+6점</strong> → Q2,Q4=Y일 때 실점/최대점 = 6/6 = <strong>100% 매칭</strong><br>
+                  * <strong>3문항 매핑 유형 (예: 07번 T3)</strong>: 최대점 = 3 × (+3점) = <strong>+9점</strong> → Q2,Q4,Q5=Y일 때 실점/최대점 = 9/9 = <strong>100% 매칭</strong>
+                </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px;">
+                <div style="background: var(--bg-surface); padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+                  <strong style="font-size: 13px; color: var(--text-primary);">👑 최고 매칭 유형(1위) 자동 선정</strong>
+                  <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">
+                    T1, T2, T3 중 매칭 점수(Match Score)가 가장 높은 유형 1개를 최종 진단 유형으로 도출합니다.
+                  </p>
+                </div>
+                <div style="background: var(--bg-surface); padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+                  <strong style="font-size: 13px; color: var(--text-primary);">⚖️ 동점(Tie-break) 처리 알고리즘</strong>
+                  <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">
+                    매칭률이 동일할 경우 설정된 규칙(<span style="color:var(--brand-primary); font-weight:600;" id="flow-tiebreak-rule">T1 > T2 > T3 우선순위</span>)에 따라 단일 승자 유형을 공정하게 결정합니다.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 4: 결과 카피 렌더링 & 메타 광고 심의 -->
+            <div style="background: var(--bg-surface-secondary); padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+                <span class="badge" style="background: var(--brand-primary); color: #FFF; font-size: 12px; padding: 4px 8px;">4단계</span>
+                <h4 style="font-size: 15px; font-weight: 700;">결과 페이지 헤더 카피 생성 및 심의 검증 (Output Rendering)</h4>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div>
+                  <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 6px;">📝 동적 카피 템플릿 치환</div>
+                  <div style="background: var(--bg-surface); padding: 12px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); font-size: 13px; font-weight: 600; color: var(--text-primary);" id="flow-template-preview">
+                    "[이름]님, 당신의 신호는 [선정된 유형명] 쪽에 가까워요"
+                  </div>
+                </div>
+                <div>
+                  <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 6px;">🛡️ 메타 광고 심의 및 네이밍 규격</div>
+                  <div style="background: var(--bg-surface); padding: 12px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); font-size: 12px; color: var(--text-secondary);">
+                    • 8자 이내 압축 명칭 (바우만 피부 진단 톤)<br>
+                    • 비의료적 웰니스 라이프스타일 표준 클린 카피
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: 카테고리 & 유형 CMS (Category & Type CMS) -->
+      <section class="tab-content" id="tab-cms">
+        <div class="category-filter-bar">
+          <div class="search-box">
+            <span>🔍</span>
+            <input type="text" id="cms-search-input" placeholder="카테고리명, 유형명, 의미, 문항 검색...">
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn btn-outline btn-sm" id="btn-collapse-all">모두 접기</button>
+            <button class="btn btn-outline btn-sm" id="btn-expand-all">모두 펼치기</button>
+          </div>
+        </div>
+
+        <!-- Category Accordions List -->
+        <div class="category-accordion-list" id="cms-category-list">
+          <!-- Dynamically Rendered -->
+        </div>
+      </section>
+
+      <!-- TAB 4: 실시간 진단 시뮬레이터 (Interactive Simulator) -->
+      <section class="tab-content" id="tab-simulator">
+        <div class="simulator-layout">
+          
+          <!-- Control Panel (Left Column) -->
+          <div class="sim-control-panel">
+            
+            <!-- Category Picker & Settings -->
+            <div class="card" style="margin-bottom: 0;">
+              <div class="card-header" style="margin-bottom: 14px; padding-bottom: 10px;">
+                <div class="card-title-group">
+                  <h3>🧪 설문 응답 입력</h3>
+                  <p>테스트할 카테고리와 응답을 선택하세요.</p>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>카테고리 선택</label>
+                <select class="form-control" id="sim-category-select">
+                  <!-- Dynamically Rendered -->
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>사용자 이름 (헤더 카피용)</label>
+                <input type="text" class="form-control" id="sim-user-name" value="김킨스">
+              </div>
+
+              <div class="form-group">
+                <label>설문 모드 선택</label>
+                <div class="mode-selector-bar">
+                  <button class="mode-btn active" data-sim-mode="twoScale">2지선다 (Y / N)</button>
+                  <button class="mode-btn" data-sim-mode="fiveScale">5지선다 (확장 리커트)</button>
+                </div>
+              </div>
+
+              <div style="display: flex; gap: 8px; margin-top: 10px;">
+                <button class="btn btn-outline btn-sm" id="sim-preset-all-n">전체 N (안정형)</button>
+                <button class="btn btn-outline btn-sm" id="sim-preset-t1">T1 테스트</button>
+                <button class="btn btn-outline btn-sm" id="sim-preset-t2">T2 테스트</button>
+                <button class="btn btn-outline btn-sm" id="sim-preset-t3">T3 테스트</button>
+                <button class="btn btn-outline btn-sm" id="sim-preset-all-y">전체 Y (복합형)</button>
+              </div>
+            </div>
+
+            <!-- Questions List with Response Buttons -->
+            <div class="sim-questions-list" id="sim-questions-container">
+              <!-- Dynamically Rendered 5 Questions -->
+            </div>
+          </div>
+
+          <!-- Output Panel (Right Column) -->
+          <div class="sim-output-panel">
+            
+            <!-- Live Calculation Status Card -->
+            <div class="card" style="margin-bottom: 0;">
+              <div class="card-header" style="margin-bottom: 12px; padding-bottom: 10px;">
+                <div class="card-title-group">
+                  <h3>실시간 계산 엔진 분석</h3>
+                  <p>선택된 응답에 따른 실시간 점수 및 분기 결과</p>
+                </div>
+                <div id="sim-case-badge">
+                  <!-- Badge rendered dynamically -->
+                </div>
+              </div>
+
+              <div class="live-score-display">
+                <div>
+                  <div style="font-size: 12px; font-weight: 600; color: var(--text-tertiary);">카테고리 총점 (Σ점수)</div>
+                  <div class="score-num-huge" id="sim-total-score">+3점</div>
+                </div>
+                <div style="text-align: right;">
+                  <div style="font-size: 12px; font-weight: 600; color: var(--text-tertiary);">분기 임계값 상태</div>
+                  <div style="font-size: 14px; font-weight: 700;" id="sim-case-name">Case B (매칭형)</div>
+                  <div style="font-size: 11px; color: var(--text-tertiary);" id="sim-case-rule">기준: -2점 ~ +6점</div>
+                </div>
+              </div>
+
+              <!-- Case B Matching Rates Breakdown -->
+              <div id="sim-matching-box" style="margin-top: 20px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+                  <h4 style="font-size: 13px; font-weight: 700;">세부 매칭형(T1~T3) 실시간 득점률</h4>
+                  <span style="font-size: 11px; color: var(--text-tertiary);">공식: 실점 ÷ 최대점</span>
+                </div>
+                <div id="sim-matching-bars-list">
+                  <!-- Matching bars rendered dynamically -->
+                </div>
+              </div>
+            </div>
+
+            <!-- User Facing Diagnostic Result Card Mockup -->
+            <div>
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                <h4 style="font-size: 13px; font-weight: 700; color: var(--text-secondary);">📱 유저 결과 페이지 렌더링 미리보기</h4>
+                <span class="badge badge-info">Client View Mockup</span>
+              </div>
+
+              <div class="user-result-mockup-card" id="sim-mockup-card">
+                <div class="mockup-header-quote" id="sim-mockup-header">
+                  "김킨스님, 당신의 신호는 [탄력저하형] 쪽에 가까워요"
+                </div>
+
+                <div class="mockup-type-hero">
+                  <div class="mockup-type-icon" id="sim-mockup-icon" style="background: #F59E0B;">
+                    ✨
+                  </div>
+                  <div>
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                      <span class="badge" id="sim-mockup-typecode-badge">T2 매칭형</span>
+                      <span style="font-size: 11px; color: var(--text-tertiary);" id="sim-mockup-condition">작동조건: 매칭점수 1위</span>
+                    </div>
+                    <div class="mockup-type-name" id="sim-mockup-name">탄력저하형</div>
+                    <div class="mockup-type-meaning" id="sim-mockup-meaning">핵심 지표: 탄력·체형 변화</div>
+                  </div>
+                </div>
+
+                <div class="mockup-meta-ad-box">
+                  <div style="font-weight: 700; color: var(--text-primary); margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between;">
+                    <span>📋 맞춤 케어 가이드 & 심의 카피</span>
+                    <span style="font-size: 10px; color: #10B981;">● 메타 심의 검토 완료</span>
+                  </div>
+                  <p id="sim-mockup-copy">콜라겐 밀도와 탄력 회복 신호가 감지되었어요.</p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: 무결성 검증 & 일괄 테스트 (Validation & Unit Tests) -->
+      <section class="tab-content" id="tab-tests">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+          
+          <!-- Automated Unit Test Runner -->
+          <div class="card" style="margin-bottom: 0;">
+            <div class="card-header">
+              <div class="card-title-group">
+                <h3>🛡️ 4대 표준 시나리오 자동 검증</h3>
+                <p>10개 카테고리 전체에 대해 40개 케이스 일괄 판별 검사</p>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btn-run-tests">▶ 검증 재실행</button>
+            </div>
+            
+            <div style="display: flex; gap: 12px; margin-bottom: 16px;">
+              <div style="flex: 1; background: var(--bg-surface-secondary); padding: 12px; border-radius: var(--radius-md); text-align: center;">
+                <div style="font-size: 11px; color: var(--text-tertiary);">총 테스트</div>
+                <div style="font-size: 20px; font-weight: 800;" id="test-total-count">40</div>
+              </div>
+              <div style="flex: 1; background: #ECFDF5; padding: 12px; border-radius: var(--radius-md); text-align: center;">
+                <div style="font-size: 11px; color: #065F46;">성공 (Pass)</div>
+                <div style="font-size: 20px; font-weight: 800; color: #10B981;" id="test-pass-count">40</div>
+              </div>
+              <div style="flex: 1; background: #FEF2F2; padding: 12px; border-radius: var(--radius-md); text-align: center;">
+                <div style="font-size: 11px; color: #991B1B;">실패 (Fail)</div>
+                <div style="font-size: 20px; font-weight: 800; color: #DC2626;" id="test-fail-count">0</div>
+              </div>
+            </div>
+
+            <div class="table-container" style="max-height: 420px; overflow-y: auto;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>카테고리</th>
+                    <th>테스트 시나리오</th>
+                    <th>예상 / 실제 결과</th>
+                    <th>점수</th>
+                    <th>상태</th>
+                  </tr>
+                </thead>
+                <tbody id="unit-tests-tbody">
+                  <!-- Tests rendered dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Data Integrity & Audit Rules -->
+          <div class="card" style="margin-bottom: 0;">
+            <div class="card-header">
+              <div class="card-title-group">
+                <h3>🔍 데이터 무결성 & 심의 감사 보고서</h3>
+                <p>문항 누락, 중복 매핑, 8자 초과 네이밍 등 정적 분석</p>
+              </div>
+              <button class="btn btn-outline btn-sm" id="btn-run-audit">감사 실행</button>
+            </div>
+
+            <div id="integrity-issues-container" style="display: flex; flex-direction: column; gap: 10px; max-height: 480px; overflow-y: auto;">
+              <!-- Issues rendered dynamically -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: JSON API 내보내기 & 백업 (Export) -->
+      <section class="tab-content" id="tab-export">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h3>💾 백엔드 API & DB 연동용 JSON Config</h3>
+              <p>현재 CMS에 설정된 10개 카테고리 50개 유형과 계산 엔진 규칙을 JSON으로 내보냅니다.</p>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn-secondary btn-sm" id="btn-copy-json">📋 클립보드 복사</button>
+              <button class="btn btn-primary btn-sm" id="btn-download-json">📥 kins_config.json 다운로드</button>
+            </div>
+          </div>
+
+          <pre style="background: var(--bg-surface-secondary); padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); font-size: 12px; font-family: Consolas, monospace; max-height: 600px; overflow: auto; color: var(--text-primary);"><code id="json-export-code"></code></pre>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Modal Dialog: Edit Diagnostic Type -->
+  <div class="modal-backdrop" id="type-edit-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-type-title">진단 유형 정보 수정</h3>
+        <button class="btn btn-outline btn-sm btn-icon-only" id="modal-type-close">✕</button>
+      </div>
+
+      <form id="form-edit-type">
+        <input type="hidden" id="modal-cat-id">
+        <input type="hidden" id="modal-type-code">
+
+        <div class="form-group">
+          <label>유형 코드 (Type Code)</label>
+          <input type="text" class="form-control" id="modal-input-code" disabled>
+        </div>
+
+        <div class="form-group">
+          <label>결과 Type 유형명 (권장: 8자 이내)</label>
+          <input type="text" class="form-control" id="modal-input-name" required>
+        </div>
+
+        <div class="form-group">
+          <label>유형 의미 (Meaning)</label>
+          <input type="text" class="form-control" id="modal-input-meaning" required>
+        </div>
+
+        <div class="form-group" id="modal-group-mapped-q">
+          <label>매핑 문항 (Q1 ~ Q5 복수 선택 가능, 쉼표 구분)</label>
+          <input type="text" class="form-control" id="modal-input-mapped-q" placeholder="예: 2, 4">
+          <span style="font-size: 11px; color: var(--text-tertiary);">* 안정형(S) 및 종합형(C)은 문항 매핑 불필요 (-)</span>
+        </div>
+
+        <div class="form-group">
+          <label>작동 조건 (Condition Description)</label>
+          <input type="text" class="form-control" id="modal-input-condition">
+        </div>
+
+        <div class="form-group">
+          <label>메타 광고 심의 카피</label>
+          <textarea class="form-control" id="modal-input-copy" rows="2"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>심의 검토 메모</label>
+          <input type="text" class="form-control" id="modal-input-compliance">
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px;">
+          <button type="button" class="btn btn-secondary" id="modal-type-cancel">취소</button>
+          <button type="submit" class="btn btn-primary">변경사항 저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Dialog: Edit Category Survey Questions (Q1 ~ Q5) -->
+  <div class="modal-backdrop" id="category-questions-edit-modal">
+    <div class="modal-box" style="max-width: 680px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-questions-title">카테고리 설문 문항(Q1~Q5) 수정</h3>
+        <button class="btn btn-outline btn-sm btn-icon-only" id="modal-questions-close">✕</button>
+      </div>
+
+      <form id="form-edit-questions">
+        <input type="hidden" id="modal-questions-cat-id">
+        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">
+          각 문항의 <strong>질문 내용(Text)</strong>과 <strong>측정 지표/의미(Meaning)</strong>를 자유롭게 수정할 수 있습니다. 변경사항은 진단 시뮬레이터 및 JSON API에 즉시 적용됩니다.
+        </p>
+
+        <div id="modal-questions-fields-container" style="display: flex; flex-direction: column; gap: 14px; max-height: 480px; overflow-y: auto; padding-right: 4px;">
+          <!-- Dynamically generated inputs for Q1~Q5 -->
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px;">
+          <button type="button" class="btn btn-secondary" id="modal-questions-cancel">취소</button>
+          <button type="submit" class="btn btn-primary">문항 변경사항 저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- JavaScript Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
