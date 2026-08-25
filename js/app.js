@@ -57,6 +57,48 @@ document.addEventListener('DOMContentLoaded', () => {
   const cmsSearchInput = document.getElementById('cms-search-input');
   const btnCollapseAll = document.getElementById('btn-collapse-all');
   const btnExpandAll = document.getElementById('btn-expand-all');
+  const btnAddCategory = document.getElementById('btn-add-category');
+
+  // Modal DOM (Category Wizard: Create & Full-Edit)
+  const categoryWizardModal = document.getElementById('category-wizard-modal');
+  const formCategoryWizard = document.getElementById('form-category-wizard');
+  const wizardModalTitle = document.getElementById('wizard-modal-title');
+  const wizardModalClose = document.getElementById('wizard-modal-close');
+  const wizardModalCancel = document.getElementById('wizard-modal-cancel');
+  const wizardCatId = document.getElementById('wizard-cat-id');
+  const wizardCatCode = document.getElementById('wizard-cat-code');
+  const wizardCatName = document.getElementById('wizard-cat-name');
+  const wizardCatDesc = document.getElementById('wizard-cat-desc');
+  const wizardCatIcon = document.getElementById('wizard-cat-icon');
+  const btnWizardAutofill = document.getElementById('btn-wizard-autofill');
+  const btnWizardDelete = document.getElementById('btn-wizard-delete');
+
+  // Wizard Questions Inputs
+  const wizardQ1Text = document.getElementById('wizard-q1-text');
+  const wizardQ1Meaning = document.getElementById('wizard-q1-meaning');
+  const wizardQ2Text = document.getElementById('wizard-q2-text');
+  const wizardQ2Meaning = document.getElementById('wizard-q2-meaning');
+  const wizardQ3Text = document.getElementById('wizard-q3-text');
+  const wizardQ3Meaning = document.getElementById('wizard-q3-meaning');
+  const wizardQ4Text = document.getElementById('wizard-q4-text');
+  const wizardQ4Meaning = document.getElementById('wizard-q4-meaning');
+  const wizardQ5Text = document.getElementById('wizard-q5-text');
+  const wizardQ5Meaning = document.getElementById('wizard-q5-meaning');
+
+  // Wizard Types Inputs
+  const wizardTypeSName = document.getElementById('wizard-type-s-name');
+  const wizardTypeSMeaning = document.getElementById('wizard-type-s-meaning');
+  const wizardTypeT1Name = document.getElementById('wizard-type-t1-name');
+  const wizardTypeT1Meaning = document.getElementById('wizard-type-t1-meaning');
+  const wizardTypeT1Mapped = document.getElementById('wizard-type-t1-mapped');
+  const wizardTypeT2Name = document.getElementById('wizard-type-t2-name');
+  const wizardTypeT2Meaning = document.getElementById('wizard-type-t2-meaning');
+  const wizardTypeT2Mapped = document.getElementById('wizard-type-t2-mapped');
+  const wizardTypeT3Name = document.getElementById('wizard-type-t3-name');
+  const wizardTypeT3Meaning = document.getElementById('wizard-type-t3-meaning');
+  const wizardTypeT3Mapped = document.getElementById('wizard-type-t3-mapped');
+  const wizardTypeCName = document.getElementById('wizard-type-c-name');
+  const wizardTypeCMeaning = document.getElementById('wizard-type-c-meaning');
 
   // Modal DOM (Type Edit)
   const typeEditModal = document.getElementById('type-edit-modal');
@@ -383,6 +425,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
           </div>
           <div class="cat-header-meta">
+            <button class="btn btn-outline btn-sm btn-edit-category-full" data-cat-id="${cat.id}" style="font-size: 11px; padding: 3px 8px;">⚙️ 카테고리 설정</button>
             <span class="badge badge-info">${cat.types.length}개 유형</span>
             <span class="acc-toggle-icon" style="font-size: 12px;">▼</span>
           </div>
@@ -408,11 +451,20 @@ document.addEventListener('DOMContentLoaded', () => {
     // Accordion click handlers
     document.querySelectorAll('.category-accordion-header').forEach(header => {
       header.addEventListener('click', (e) => {
-        if (e.target.closest('.btn-edit-type') || e.target.closest('.btn-edit-questions')) return;
+        if (e.target.closest('.btn-edit-type') || e.target.closest('.btn-edit-questions') || e.target.closest('.btn-edit-category-full')) return;
         const parent = header.closest('.category-accordion-item');
         parent.classList.toggle('open');
         const icon = parent.querySelector('.acc-toggle-icon');
         icon.textContent = parent.classList.contains('open') ? '▼' : '▶';
+      });
+    });
+
+    // Edit Category Full Setup click handlers
+    document.querySelectorAll('.btn-edit-category-full').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const catId = parseInt(btn.dataset.catId);
+        openCategoryWizardModal('edit', catId);
       });
     });
 
@@ -589,6 +641,341 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     showToast(`'${cat.name}' 카테고리의 설문 문항(Q1~Q5)이 성공적으로 수정되었습니다!`);
   });
+
+  // -------------------------------------------------------------
+  // Category Wizard Modal (Create & Full-Edit)
+  // -------------------------------------------------------------
+  function switchWizardTab(sectionId) {
+    document.querySelectorAll('.wizard-nav-tab').forEach(tab => {
+      if (tab.dataset.wizardSection === sectionId) {
+        tab.classList.add('active');
+        tab.classList.remove('btn-outline');
+      } else {
+        tab.classList.remove('active');
+        tab.classList.add('btn-outline');
+      }
+    });
+
+    document.querySelectorAll('.wizard-section').forEach(sec => {
+      sec.style.display = sec.id === sectionId ? 'block' : 'none';
+    });
+  }
+
+  document.querySelectorAll('.wizard-nav-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      switchWizardTab(tab.dataset.wizardSection);
+    });
+  });
+
+  document.querySelectorAll('.icon-preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      wizardCatIcon.value = btn.textContent.trim();
+    });
+  });
+
+  function openCategoryWizardModal(mode, catId = null) {
+    switchWizardTab('sec-basic');
+
+    if (mode === 'create') {
+      wizardCatId.value = '';
+      wizardModalTitle.textContent = '카테고리 신규 추가 및 초기 셋팅 마법사';
+      btnWizardDelete.style.display = 'none';
+
+      // Auto next code
+      const highestNum = categories.reduce((max, c) => {
+        const n = parseInt(c.code);
+        return !isNaN(n) && n > max ? n : max;
+      }, 0);
+      wizardCatCode.value = String(highestNum + 1).padStart(2, '0');
+      wizardCatName.value = '';
+      wizardCatDesc.value = '';
+      wizardCatIcon.value = '✨';
+
+      // Empty / default questions
+      wizardQ1Text.value = '';
+      wizardQ1Meaning.value = '';
+      wizardQ2Text.value = '';
+      wizardQ2Meaning.value = '';
+      wizardQ3Text.value = '';
+      wizardQ3Meaning.value = '';
+      wizardQ4Text.value = '';
+      wizardQ4Meaning.value = '';
+      wizardQ5Text.value = '';
+      wizardQ5Meaning.value = '';
+
+      // Default types
+      wizardTypeSName.value = '';
+      wizardTypeSMeaning.value = '신호 없음';
+      wizardTypeT1Name.value = '';
+      wizardTypeT1Meaning.value = '';
+      wizardTypeT1Mapped.value = '1';
+      wizardTypeT2Name.value = '';
+      wizardTypeT2Meaning.value = '';
+      wizardTypeT2Mapped.value = '2, 4';
+      wizardTypeT3Name.value = '';
+      wizardTypeT3Meaning.value = '';
+      wizardTypeT3Mapped.value = '3, 5';
+      wizardTypeCName.value = '';
+      wizardTypeCMeaning.value = '다중 복합 신호';
+
+    } else if (mode === 'edit') {
+      const cat = categories.find(c => c.id === catId);
+      if (!cat) return;
+
+      wizardCatId.value = cat.id;
+      wizardModalTitle.textContent = `[${cat.code} ${cat.name}] 카테고리 전체 설정 수정`;
+      btnWizardDelete.style.display = 'inline-flex';
+
+      wizardCatCode.value = cat.code;
+      wizardCatName.value = cat.name;
+      wizardCatDesc.value = cat.desc;
+      wizardCatIcon.value = cat.icon || '✨';
+
+      // Questions
+      const q1 = cat.questions.find(q => q.id === 1) || { text: '', meaning: '' };
+      const q2 = cat.questions.find(q => q.id === 2) || { text: '', meaning: '' };
+      const q3 = cat.questions.find(q => q.id === 3) || { text: '', meaning: '' };
+      const q4 = cat.questions.find(q => q.id === 4) || { text: '', meaning: '' };
+      const q5 = cat.questions.find(q => q.id === 5) || { text: '', meaning: '' };
+
+      wizardQ1Text.value = q1.text;
+      wizardQ1Meaning.value = q1.meaning;
+      wizardQ2Text.value = q2.text;
+      wizardQ2Meaning.value = q2.meaning;
+      wizardQ3Text.value = q3.text;
+      wizardQ3Meaning.value = q3.meaning;
+      wizardQ4Text.value = q4.text;
+      wizardQ4Meaning.value = q4.meaning;
+      wizardQ5Text.value = q5.text;
+      wizardQ5Meaning.value = q5.meaning;
+
+      // Types
+      const s = cat.types.find(t => t.typeCode === 'S') || { name: '', meaning: '신호 없음' };
+      const t1 = cat.types.find(t => t.typeCode === 'T1') || { name: '', meaning: '', mappedQuestions: [1] };
+      const t2 = cat.types.find(t => t.typeCode === 'T2') || { name: '', meaning: '', mappedQuestions: [2, 4] };
+      const t3 = cat.types.find(t => t.typeCode === 'T3') || { name: '', meaning: '', mappedQuestions: [3, 5] };
+      const c = cat.types.find(t => t.typeCode === 'C') || { name: '', meaning: '다중 복합 신호' };
+
+      wizardTypeSName.value = s.name;
+      wizardTypeSMeaning.value = s.meaning;
+      wizardTypeT1Name.value = t1.name;
+      wizardTypeT1Meaning.value = t1.meaning;
+      wizardTypeT1Mapped.value = (t1.mappedQuestions || [1]).join(', ');
+      wizardTypeT2Name.value = t2.name;
+      wizardTypeT2Meaning.value = t2.meaning;
+      wizardTypeT2Mapped.value = (t2.mappedQuestions || [2, 4]).join(', ');
+      wizardTypeT3Name.value = t3.name;
+      wizardTypeT3Meaning.value = t3.meaning;
+      wizardTypeT3Mapped.value = (t3.mappedQuestions || [3, 5]).join(', ');
+      wizardTypeCName.value = c.name;
+      wizardTypeCMeaning.value = c.meaning;
+    }
+
+    categoryWizardModal.classList.add('show');
+  }
+
+  function closeCategoryWizardModal() {
+    categoryWizardModal.classList.remove('show');
+  }
+
+  if (btnAddCategory) {
+    btnAddCategory.addEventListener('click', () => openCategoryWizardModal('create'));
+  }
+  if (wizardModalClose) wizardModalClose.addEventListener('click', closeCategoryWizardModal);
+  if (wizardModalCancel) wizardModalCancel.addEventListener('click', closeCategoryWizardModal);
+  if (categoryWizardModal) {
+    categoryWizardModal.addEventListener('click', (e) => {
+      if (e.target === categoryWizardModal) closeCategoryWizardModal();
+    });
+  }
+
+  // Autofill Demo Template
+  if (btnWizardAutofill) {
+    btnWizardAutofill.addEventListener('click', () => {
+      wizardCatName.value = '소화/위장';
+      wizardCatDesc.value = '식후 속쓰림, 복부 팽만, 잦은 트림 및 장내 민감 복합 신호 진단';
+      wizardCatIcon.value = '🥗';
+
+      wizardQ1Text.value = '식후 속쓰림이나 위산 역류 증상을 자주 느끼나요?';
+      wizardQ1Meaning.value = '위산·속쓰림';
+      wizardQ2Text.value = '식사 후 복부 팽만감이나 가스가 자주 차서 답답한가요?';
+      wizardQ2Meaning.value = '가스·팽만감';
+      wizardQ3Text.value = '배변 활동이 불규칙하거나 장이 예민하여 복통이 있나요?';
+      wizardQ3Meaning.value = '장 민감도';
+      wizardQ4Text.value = '잦은 트림이나 헛구역질, 소화불량이 자주 반복되나요?';
+      wizardQ4Meaning.value = '상복부 부담';
+      wizardQ5Text.value = '찬 음식이나 자극적인 음식 섭취 시 장 트러블이 쉽게 생기나요?';
+      wizardQ5Meaning.value = '소화 저항력';
+
+      wizardTypeSName.value = '위장 안정형';
+      wizardTypeSMeaning.value = '신호 없음';
+      wizardTypeT1Name.value = '위산과다형';
+      wizardTypeT1Meaning.value = '상복부 쓰림';
+      wizardTypeT1Mapped.value = '1';
+      wizardTypeT2Name.value = '가스팽만형';
+      wizardTypeT2Meaning.value = '복부 팽만';
+      wizardTypeT2Mapped.value = '2, 4';
+      wizardTypeT3Name.value = '장민감성형';
+      wizardTypeT3Meaning.value = '장내 민감 반응';
+      wizardTypeT3Mapped.value = '3, 5';
+      wizardTypeCName.value = '복합위장형';
+      wizardTypeCMeaning.value = '다중 복합 신호';
+
+      showToast('예시 소화/위장 템플릿이 자동으로 채워졌습니다!');
+    });
+  }
+
+  // Delete Category
+  if (btnWizardDelete) {
+    btnWizardDelete.addEventListener('click', () => {
+      const catId = parseInt(wizardCatId.value);
+      if (!catId) return;
+
+      if (categories.length <= 1) {
+        alert('최소 1개 이상의 카테고리가 유지되어야 합니다.');
+        return;
+      }
+
+      const cat = categories.find(c => c.id === catId);
+      const catName = cat ? cat.name : '해당 카테고리';
+
+      if (!confirm(`정말로 [${catName}] 카테고리를 완전히 삭제하시겠습니까?\n이 작업은 되돌릴 수 없습니다.`)) {
+        return;
+      }
+
+      categories = categories.filter(c => c.id !== catId);
+      if (simState.categoryId === catId) {
+        simState.categoryId = categories[0].id;
+      }
+
+      localStorage.setItem('kins_categories', JSON.stringify(categories));
+      closeCategoryWizardModal();
+      renderCMS();
+      renderOverview();
+      populateSimulatorCategoryDropdown();
+      renderSimulatorQuestions();
+      recalculateSimulator();
+      showToast(`'${catName}' 카테고리가 성공적으로 삭제되었습니다.`);
+    });
+  }
+
+  // Submit Category Wizard (Create or Edit)
+  if (formCategoryWizard) {
+    formCategoryWizard.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const catId = wizardCatId.value ? parseInt(wizardCatId.value) : null;
+      const code = wizardCatCode.value.trim();
+      const name = wizardCatName.value.trim();
+      const desc = wizardCatDesc.value.trim();
+      const icon = wizardCatIcon.value.trim() || '✨';
+
+      const parseMapped = (str) => {
+        if (!str || str === '-') return [];
+        return str.split(',')
+          .map(s => parseInt(s.replace(/[^0-9]/g, '')))
+          .filter(n => !isNaN(n) && n >= 1 && n <= 5);
+      };
+
+      const questions = [
+        { id: 1, label: 'Q1', text: wizardQ1Text.value.trim(), meaning: wizardQ1Meaning.value.trim() },
+        { id: 2, label: 'Q2', text: wizardQ2Text.value.trim(), meaning: wizardQ2Meaning.value.trim() },
+        { id: 3, label: 'Q3', text: wizardQ3Text.value.trim(), meaning: wizardQ3Meaning.value.trim() },
+        { id: 4, label: 'Q4', text: wizardQ4Text.value.trim(), meaning: wizardQ4Meaning.value.trim() },
+        { id: 5, label: 'Q5', text: wizardQ5Text.value.trim(), meaning: wizardQ5Meaning.value.trim() }
+      ];
+
+      const t1Mapped = parseMapped(wizardTypeT1Mapped.value);
+      const t2Mapped = parseMapped(wizardTypeT2Mapped.value);
+      const t3Mapped = parseMapped(wizardTypeT3Mapped.value);
+
+      const types = [
+        {
+          typeCode: 'S',
+          name: wizardTypeSName.value.trim() || `${name} 안정형`,
+          categoryClass: 'stable',
+          mappedQuestions: [],
+          meaning: wizardTypeSMeaning.value.trim() || '신호 없음',
+          condition: `총점 ≤ ${rules.thresholds.caseA} (모든 문항 N에 가까움)`,
+          color: '#10B981'
+        },
+        {
+          typeCode: 'T1',
+          name: wizardTypeT1Name.value.trim() || '유형1',
+          categoryClass: 'matching',
+          mappedQuestions: t1Mapped.length ? t1Mapped : [1],
+          meaning: wizardTypeT1Meaning.value.trim() || '지표 1',
+          condition: `총점 ${rules.thresholds.caseBMin} ~ +${rules.thresholds.caseBMax} + ${t1Mapped.map(q=>'Q'+q).join(',')} 매칭 점수 최대`,
+          color: '#6366F1'
+        },
+        {
+          typeCode: 'T2',
+          name: wizardTypeT2Name.value.trim() || '유형2',
+          categoryClass: 'matching',
+          mappedQuestions: t2Mapped.length ? t2Mapped : [2, 4],
+          meaning: wizardTypeT2Meaning.value.trim() || '지표 2',
+          condition: `총점 ${rules.thresholds.caseBMin} ~ +${rules.thresholds.caseBMax} + ${t2Mapped.map(q=>'Q'+q).join(',')} 매칭 점수 최대`,
+          color: '#F59E0B'
+        },
+        {
+          typeCode: 'T3',
+          name: wizardTypeT3Name.value.trim() || '유형3',
+          categoryClass: 'matching',
+          mappedQuestions: t3Mapped.length ? t3Mapped : [3, 5],
+          meaning: wizardTypeT3Meaning.value.trim() || '지표 3',
+          condition: `총점 ${rules.thresholds.caseBMin} ~ +${rules.thresholds.caseBMax} + ${t3Mapped.map(q=>'Q'+q).join(',')} 매칭 점수 최대`,
+          color: '#06B6D4'
+        },
+        {
+          typeCode: 'C',
+          name: wizardTypeCName.value.trim() || `복합${name}형`,
+          categoryClass: 'complex',
+          mappedQuestions: [],
+          meaning: wizardTypeCMeaning.value.trim() || '다중 복합 신호',
+          condition: `총점 ≥ +${rules.thresholds.caseC} (3개 문항 이상 Y 수준의 신호)`,
+          color: '#F43F5E'
+        }
+      ];
+
+      if (catId) {
+        // Edit existing
+        const existingCat = categories.find(c => c.id === catId);
+        if (existingCat) {
+          existingCat.code = code;
+          existingCat.name = name;
+          existingCat.desc = desc;
+          existingCat.icon = icon;
+          existingCat.questions = questions;
+          existingCat.types = types;
+          showToast(`'${name}' 카테고리 전체 설정이 성공적으로 수정되었습니다!`);
+        }
+      } else {
+        // Create new
+        const newCat = {
+          id: Date.now(),
+          code: code,
+          name: name,
+          desc: desc,
+          icon: icon,
+          questions: questions,
+          types: types
+        };
+        categories.push(newCat);
+        showToast(`새로운 '${name}' 카테고리가 성공적으로 등록되었습니다!`);
+      }
+
+      localStorage.setItem('kins_categories', JSON.stringify(categories));
+      closeCategoryWizardModal();
+      renderCMS();
+      renderOverview();
+      populateSimulatorCategoryDropdown();
+      if (!catId) {
+        simState.categoryId = categories[categories.length - 1].id;
+      }
+      renderSimulatorQuestions();
+      recalculateSimulator();
+    });
+  }
 
   // -------------------------------------------------------------
   // TAB 4: Interactive Diagnosis Simulator

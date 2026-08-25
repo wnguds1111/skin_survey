@@ -1133,6 +1133,29 @@ body {
   border-color: var(--brand-primary);
 }
 
+/* Category Wizard Styling */
+.wizard-nav-tab {
+  font-weight: 700;
+  transition: all var(--transition-fast);
+}
+
+.wizard-nav-tab.active {
+  background: var(--brand-primary);
+  color: #FFFFFF;
+  border-color: var(--brand-primary);
+}
+
+.icon-preset-btn {
+  padding: 4px 8px;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.icon-preset-btn:hover {
+  background: var(--brand-subtle);
+  border-color: var(--brand-primary);
+}
+
 /* Toast Notifications */
 .toast-container {
   position: fixed;

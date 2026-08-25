@@ -448,6 +448,7 @@
             <input type="text" id="cms-search-input" placeholder="카테고리명, 유형명, 의미, 문항 검색...">
           </div>
           <div style="display: flex; gap: 8px;">
+            <button class="btn btn-primary btn-sm" id="btn-add-category">➕ 새 카테고리 추가</button>
             <button class="btn btn-outline btn-sm" id="btn-collapse-all">모두 접기</button>
             <button class="btn btn-outline btn-sm" id="btn-expand-all">모두 펼치기</button>
           </div>
@@ -734,6 +735,247 @@
           <button type="button" class="btn btn-secondary" id="modal-questions-cancel">취소</button>
           <button type="submit" class="btn btn-primary">문항 변경사항 저장</button>
         </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Dialog: Create & Full-Edit Category Wizard (Basic Info, Q1~Q5, S/T1/T2/T3/C) -->
+  <div class="modal-backdrop" id="category-wizard-modal">
+    <div class="modal-box" style="max-width: 860px; width: 95%;">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="wizard-modal-title">카테고리 신규 추가 및 초기 셋팅 마법사</h3>
+          <p style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">
+            카테고리 기본 정보, 5대 설문 문항(Q1~Q5), 5대 진단 유형(S, T1~T3, C)을 한번에 셋팅합니다.
+          </p>
+        </div>
+        <button class="btn btn-outline btn-sm btn-icon-only" id="wizard-modal-close">✕</button>
+      </div>
+
+      <form id="form-category-wizard">
+        <input type="hidden" id="wizard-cat-id">
+
+        <!-- Wizard Navigation Tabs -->
+        <div style="display: flex; gap: 8px; margin-bottom: 20px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 10px;">
+          <button type="button" class="btn btn-sm wizard-nav-tab active" data-wizard-section="sec-basic" id="tab-btn-sec-basic">1. 카테고리 기본 정보</button>
+          <button type="button" class="btn btn-sm wizard-nav-tab btn-outline" data-wizard-section="sec-questions" id="tab-btn-sec-questions">2. 설문 문항 5개 (Q1~Q5)</button>
+          <button type="button" class="btn btn-sm wizard-nav-tab btn-outline" data-wizard-section="sec-types" id="tab-btn-sec-types">3. 진단 유형 5개 (S, T1~T3, C)</button>
+        </div>
+
+        <!-- Section 1: Basic Info -->
+        <div class="wizard-section" id="sec-basic">
+          <div style="display: grid; grid-template-columns: 1fr 2.5fr; gap: 16px;">
+            <div class="form-group">
+              <label>카테고리 코드 (Code)</label>
+              <input type="text" class="form-control" id="wizard-cat-code" placeholder="예: 11" required>
+              <span style="font-size: 11px; color: var(--text-tertiary);">두 자리 숫자 권장 (01 ~ 99)</span>
+            </div>
+            <div class="form-group">
+              <label>카테고리 명칭 (Category Name)</label>
+              <input type="text" class="form-control" id="wizard-cat-name" placeholder="예: 소화/위장" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>카테고리 상세 설명 (Description)</label>
+            <input type="text" class="form-control" id="wizard-cat-desc" placeholder="예: 소화불량, 속쓰림, 가스 팽만 및 위장 건강 복합 신호 진단" required>
+          </div>
+
+          <div class="form-group">
+            <label>대표 아이콘 (Emoji / Icon)</label>
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+              <input type="text" class="form-control" id="wizard-cat-icon" value="✨" style="width: 80px; text-align: center; font-size: 18px;" required>
+              <span style="font-size: 12px; color: var(--text-secondary);">추천 아이콘 선택:</span>
+              <div style="display: flex; gap: 6px; flex-wrap: wrap;" id="wizard-icon-presets">
+                <button type="button" class="btn btn-outline btn-sm icon-preset-btn">✨</button>
+                <button type="button" class="btn btn-outline btn-sm icon-preset-btn">🩺</button>
+                <button type="button" class="btn btn-outline btn-sm icon-preset-btn">🌙</button>
+                <button type="button" class="btn btn-outline btn-sm icon-preset-btn">🍎</button>
+                <button type="button" class="btn btn-outline btn-sm icon-preset-btn">💧</button>
+                <button type="button" class="btn btn-outline btn-sm icon-preset-btn">🧠</button>
+                <button type="button" class="btn btn-outline btn-sm icon-preset-btn">⚡</button>
+                <button type="button" class="btn btn-outline btn-sm icon-preset-btn">🥗</button>
+                <button type="button" class="btn btn-outline btn-sm icon-preset-btn">🧘</button>
+                <button type="button" class="btn btn-outline btn-sm icon-preset-btn">👁️</button>
+                <button type="button" class="btn btn-outline btn-sm icon-preset-btn">🏃</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Questions (Q1 ~ Q5) -->
+        <div class="wizard-section" id="sec-questions" style="display: none;">
+          <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 12px;">
+            진단에 사용할 5개 문항(Q1~Q5)의 <strong>질문 문구</strong>와 <strong>측정 지표/의미</strong>를 입력하세요.
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 12px; max-height: 420px; overflow-y: auto; padding-right: 4px;">
+            <!-- Q1 -->
+            <div style="background: var(--bg-surface-secondary); padding: 12px 16px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+              <strong style="color: var(--brand-primary); font-size: 13px;">Q1 문항</strong>
+              <div style="display: grid; grid-template-columns: 2.5fr 1fr; gap: 12px; margin-top: 6px;">
+                <input type="text" class="form-control" id="wizard-q1-text" placeholder="Q1 질문 내용 (예: 식후 속쓰림이나 위산 역류를 자주 느끼나요?)" required>
+                <input type="text" class="form-control" id="wizard-q1-meaning" placeholder="측정 지표 (예: 위산/속쓰림)" required>
+              </div>
+            </div>
+            <!-- Q2 -->
+            <div style="background: var(--bg-surface-secondary); padding: 12px 16px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+              <strong style="color: var(--brand-primary); font-size: 13px;">Q2 문항</strong>
+              <div style="display: grid; grid-template-columns: 2.5fr 1fr; gap: 12px; margin-top: 6px;">
+                <input type="text" class="form-control" id="wizard-q2-text" placeholder="Q2 질문 내용 (예: 복부 팽만감이나 가스가 자주 차나요?)" required>
+                <input type="text" class="form-control" id="wizard-q2-meaning" placeholder="측정 지표 (예: 가스/팽만감)" required>
+              </div>
+            </div>
+            <!-- Q3 -->
+            <div style="background: var(--bg-surface-secondary); padding: 12px 16px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+              <strong style="color: var(--brand-primary); font-size: 13px;">Q3 문항</strong>
+              <div style="display: grid; grid-template-columns: 2.5fr 1fr; gap: 12px; margin-top: 6px;">
+                <input type="text" class="form-control" id="wizard-q3-text" placeholder="Q3 질문 내용 (예: 배변 활동이 불규칙하거나 장이 예민한가요?)" required>
+                <input type="text" class="form-control" id="wizard-q3-meaning" placeholder="측정 지표 (예: 장 민감도)" required>
+              </div>
+            </div>
+            <!-- Q4 -->
+            <div style="background: var(--bg-surface-secondary); padding: 12px 16px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+              <strong style="color: var(--brand-primary); font-size: 13px;">Q4 문항</strong>
+              <div style="display: grid; grid-template-columns: 2.5fr 1fr; gap: 12px; margin-top: 6px;">
+                <input type="text" class="form-control" id="wizard-q4-text" placeholder="Q4 질문 내용 (예: 잦은 트림이나 헛구역질이 나나요?)" required>
+                <input type="text" class="form-control" id="wizard-q4-meaning" placeholder="측정 지표 (예: 상복부 부담)" required>
+              </div>
+            </div>
+            <!-- Q5 -->
+            <div style="background: var(--bg-surface-secondary); padding: 12px 16px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+              <strong style="color: var(--brand-primary); font-size: 13px;">Q5 문항</strong>
+              <div style="display: grid; grid-template-columns: 2.5fr 1fr; gap: 12px; margin-top: 6px;">
+                <input type="text" class="form-control" id="wizard-q5-text" placeholder="Q5 질문 내용 (예: 찬 음식이나 자극적인 음식에 쉽게 탈이 나나요?)" required>
+                <input type="text" class="form-control" id="wizard-q5-meaning" placeholder="측정 지표 (예: 소화 저항력)" required>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: 5 Diagnostic Types (S, T1, T2, T3, C) -->
+        <div class="wizard-section" id="sec-types" style="display: none;">
+          <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 12px;">
+            KINS 3대 분기 엔진 규격에 맞춘 5개 세부 진단 유형(S, T1, T2, T3, C)의 명칭과 매핑 문항을 셋팅합니다.
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 12px; max-height: 420px; overflow-y: auto; padding-right: 4px;">
+            
+            <!-- Type S -->
+            <div style="background: var(--color-stable-bg); border: 1.5px solid var(--color-stable-border); padding: 12px 16px; border-radius: var(--radius-md);">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                <span class="badge badge-stable">S · 안정형 (Stable)</span>
+                <span style="font-size: 11px; color: var(--color-stable-text);">작동조건: 총점 ≤ -3점</span>
+              </div>
+              <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 12px;">
+                <div>
+                  <label style="font-size: 11px; color: var(--color-stable-text); font-weight: 600;">유형명 (권장 8자 이내)</label>
+                  <input type="text" class="form-control" id="wizard-type-s-name" placeholder="유형명 (예: 위장 안정형)" required>
+                </div>
+                <div>
+                  <label style="font-size: 11px; color: var(--color-stable-text); font-weight: 600;">핵심 의미</label>
+                  <input type="text" class="form-control" id="wizard-type-s-meaning" value="신호 없음" placeholder="의미" required>
+                </div>
+              </div>
+            </div>
+
+            <!-- Type T1 -->
+            <div style="background: var(--color-matching-bg); border: 1.5px solid var(--color-matching-border); padding: 12px 16px; border-radius: var(--radius-md);">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                <span class="badge badge-matching">T1 · 매칭형 (Matching 1)</span>
+                <span style="font-size: 11px; color: var(--color-matching-text);">작동조건: -2~+6점 + T1 매칭률 1위</span>
+              </div>
+              <div style="display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 12px;">
+                <div>
+                  <label style="font-size: 11px; color: var(--color-matching-text); font-weight: 600;">유형명</label>
+                  <input type="text" class="form-control" id="wizard-type-t1-name" placeholder="유형명 (예: 위산과다형)" required>
+                </div>
+                <div>
+                  <label style="font-size: 11px; color: var(--color-matching-text); font-weight: 600;">핵심 지표/의미</label>
+                  <input type="text" class="form-control" id="wizard-type-t1-meaning" placeholder="의미 (예: 상복부 쓰림)" required>
+                </div>
+                <div>
+                  <label style="font-size: 11px; color: var(--color-matching-text); font-weight: 600;">매핑 문항 (쉼표 구분)</label>
+                  <input type="text" class="form-control" id="wizard-type-t1-mapped" value="1" placeholder="예: 1" required>
+                </div>
+              </div>
+            </div>
+
+            <!-- Type T2 -->
+            <div style="background: var(--color-matching-bg); border: 1.5px solid var(--color-matching-border); padding: 12px 16px; border-radius: var(--radius-md);">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                <span class="badge badge-matching">T2 · 매칭형 (Matching 2)</span>
+                <span style="font-size: 11px; color: var(--color-matching-text);">작동조건: -2~+6점 + T2 매칭률 1위</span>
+              </div>
+              <div style="display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 12px;">
+                <div>
+                  <label style="font-size: 11px; color: var(--color-matching-text); font-weight: 600;">유형명</label>
+                  <input type="text" class="form-control" id="wizard-type-t2-name" placeholder="유형명 (예: 가스팽만형)" required>
+                </div>
+                <div>
+                  <label style="font-size: 11px; color: var(--color-matching-text); font-weight: 600;">핵심 지표/의미</label>
+                  <input type="text" class="form-control" id="wizard-type-t2-meaning" placeholder="의미 (예: 복부 팽만)" required>
+                </div>
+                <div>
+                  <label style="font-size: 11px; color: var(--color-matching-text); font-weight: 600;">매핑 문항 (쉼표 구분)</label>
+                  <input type="text" class="form-control" id="wizard-type-t2-mapped" value="2, 4" placeholder="예: 2, 4" required>
+                </div>
+              </div>
+            </div>
+
+            <!-- Type T3 -->
+            <div style="background: var(--color-matching-bg); border: 1.5px solid var(--color-matching-border); padding: 12px 16px; border-radius: var(--radius-md);">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                <span class="badge badge-matching">T3 · 매칭형 (Matching 3)</span>
+                <span style="font-size: 11px; color: var(--color-matching-text);">작동조건: -2~+6점 + T3 매칭률 1위</span>
+              </div>
+              <div style="display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 12px;">
+                <div>
+                  <label style="font-size: 11px; color: var(--color-matching-text); font-weight: 600;">유형명</label>
+                  <input type="text" class="form-control" id="wizard-type-t3-name" placeholder="유형명 (예: 장민감성형)" required>
+                </div>
+                <div>
+                  <label style="font-size: 11px; color: var(--color-matching-text); font-weight: 600;">핵심 지표/의미</label>
+                  <input type="text" class="form-control" id="wizard-type-t3-meaning" placeholder="의미 (예: 장내 민감 반응)" required>
+                </div>
+                <div>
+                  <label style="font-size: 11px; color: var(--color-matching-text); font-weight: 600;">매핑 문항 (쉼표 구분)</label>
+                  <input type="text" class="form-control" id="wizard-type-t3-mapped" value="3, 5" placeholder="예: 3, 5" required>
+                </div>
+              </div>
+            </div>
+
+            <!-- Type C -->
+            <div style="background: var(--color-complex-bg); border: 1.5px solid var(--color-complex-border); padding: 12px 16px; border-radius: var(--radius-md);">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                <span class="badge badge-complex">C · 종합형 (Complex)</span>
+                <span style="font-size: 11px; color: var(--color-complex-text);">작동조건: 총점 ≥ +7점</span>
+              </div>
+              <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 12px;">
+                <div>
+                  <label style="font-size: 11px; color: var(--color-complex-text); font-weight: 600;">유형명 (권장 8자 이내)</label>
+                  <input type="text" class="form-control" id="wizard-type-c-name" placeholder="유형명 (예: 복합위장형)" required>
+                </div>
+                <div>
+                  <label style="font-size: 11px; color: var(--color-complex-text); font-weight: 600;">핵심 의미</label>
+                  <input type="text" class="form-control" id="wizard-type-c-meaning" value="다중 복합 신호" placeholder="의미" required>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Footer Actions -->
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-subtle);">
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn btn-outline btn-sm" id="btn-wizard-autofill">🪄 예시 템플릿 채우기</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-wizard-delete" style="color: #DC2626; border-color: #FCA5A5; display: none;">🗑️ 카테고리 삭제</button>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn btn-secondary" id="wizard-modal-cancel">취소</button>
+            <button type="submit" class="btn btn-primary" id="wizard-modal-submit">카테고리 저장 완료</button>
+          </div>
+        </div>
+
       </form>
     </div>
   </div>
